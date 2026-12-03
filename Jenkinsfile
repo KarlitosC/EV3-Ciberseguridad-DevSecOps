@@ -65,5 +65,26 @@ pipeline {
                 bat 'docker run -d --name ev3-flask-app -p 127.0.0.1:5000:5000 ev3-flask:%BUILD_NUMBER%'
             }
         }
+                stage('ZAP') {
+            steps {
+                dir("zap-${env.BUILD_NUMBER}") {
+                    bat 'copy /Y "..\\zap-plan.yaml" zap-plan.yaml'
+
+                    script {
+                        def resultado = bat(
+                            script: 'docker run --rm --network container:ev3-flask-app -v "%CD%:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap.sh -cmd -autorun /zap/wrk/zap-plan.yaml',
+                            returnStatus: true
+                        )
+
+                        if (fileExists('reporte-zap.html')) {
+                            archiveArtifacts artifacts: 'reporte-zap.html'
+                        }
+                        if (resultado != 0 || !fileExists('reporte-zap.html')) {
+                            error("Revisar la salida de ZAP. Código: ${resultado}")
+                        }
+                    }
+                }
+            }
+        }
     }
 }
