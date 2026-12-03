@@ -18,14 +18,15 @@ pipeline {
             }
         }
 
-                stage('Security Test') {
+        stage('Security Test') {
             steps {
                 dir("analisis-dc/${env.BUILD_NUMBER}") {
                     bat 'docker run --rm ev3-flask:%BUILD_NUMBER% python -m pip freeze > requirements.txt'
 
                     dependencyCheck(
                         odcInstallation: 'DC12',
-                        additionalArguments: '--project EF11-Flask --scan requirements.txt --enableExperimental --format HTML --format XML --out .'
+                        nvdCredentialsId: 'nvd-api-key',
+                        additionalArguments: '--project EF11-Flask --scan requirements.txt --enableExperimental --format HTML --format XML --out . --nvdApiDelay 6000'
                     )
 
                     archiveArtifacts artifacts: 'dependency-check-report.html,dependency-check-report.xml'
