@@ -18,6 +18,20 @@ pipeline {
             }
         }
 
+        stage('Analyze') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarLocal') {
+                        bat """
+                            @"${scannerHome}\\bin\\sonar-scanner.bat" -Dsonar.projectKey=EF11-Flask -Dsonar.sources=app.py -Dsonar.tests=test_app.py -Dsonar.python.version=3.12
+                        """
+                    }
+                }
+            }
+        }
+        
         stage('Security Test') {
             steps {
                 dir("analisis-dc/${env.BUILD_NUMBER}") {
