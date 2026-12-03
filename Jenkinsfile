@@ -18,6 +18,22 @@ pipeline {
             }
         }
 
+                stage('Security Test') {
+            steps {
+                dir("analisis-dc/${env.BUILD_NUMBER}") {
+                    bat 'docker run --rm ev3-flask:%BUILD_NUMBER% python -m pip freeze > requirements.txt'
+
+                    dependencyCheck(
+                        odcInstallation: 'DC12',
+                        additionalArguments: '--project EF11-Flask --scan requirements.txt --enableExperimental --format HTML --format XML --out .'
+                    )
+
+                    archiveArtifacts artifacts: 'dependency-check-report.html,dependency-check-report.xml'
+                    dependencyCheckPublisher pattern: 'dependency-check-report.xml'
+                }
+            }
+        }
+
         stage('Deploy') {
             steps {
                 script {
